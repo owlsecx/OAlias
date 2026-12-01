@@ -66,7 +66,10 @@ def main_menu() -> None:
         print()
         print(SEP2)
 
-        choice = input(color("  [»] Select: ", C.CYAN)).strip().upper()
+        try:
+            choice = input(color("  [»] Select: ", C.CYAN)).strip().upper()
+        except EOFError:
+            choice = "X"
 
         if   choice == "1": action_generate()
         elif choice == "2": action_quick()
