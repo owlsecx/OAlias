@@ -1,59 +1,200 @@
-# 🦉 OAlias
+<h1 align="center">🦉 OAlias</h1>
+
+<p align="center"><b>Reproducible Fake-Identity Generator</b><br/>
+20+ locales · Preset profiles · Seeded replay · TXT/JSON/CSV/XML/YAML/SQL export</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OReconnaissance-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Proprietary-orange?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-2.1-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ORecon-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.1-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OAlias** — Advanced Fake Identity Generator
+<p align="center">
+  <a href="https://github.com/owlsecx/OAlias/releases/tag/v2.1"><b>⬇️ Download v2.1</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED TESTING AND TEST DATA ONLY** — Generate identities only for
+> security testing, awareness training and QA you are authorised to run. Using
+> fabricated identities for fraud or identity theft is illegal.
 
 ---
 
 ## 📌 Overview
 
-OAlias is an advanced fake-identity generator for authorised penetration testing, security-awareness training, red-team operations, QA test-data seeding and OSINT simulation. It produces highly realistic synthetic profiles across 20+ locales, with reproducible output when a seed is supplied so test data can be regenerated exactly. Identities can be exported in bulk to TXT, JSON, CSV, XML, YAML or SQL for downstream use.
+> 🔓 **OAlias is fully open source.** The complete source code is published in
+> this repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OAlias generates realistic but entirely fake identities for authorised
+penetration testing, security-awareness training, red-team exercises and QA
+test-data seeding. It builds on [Faker](https://github.com/joke2k/faker) and
+adds a menu-driven workflow: pick a locale and a field profile, generate one or
+thousands of identities, and export them as TXT, JSON, CSV, XML, YAML or SQL.
+A seed lock makes any run reproducible — the same seed, locale and fields
+rebuild the exact same identities.
+
+---
+
+## 💭 Why I built this
+
+I needed believable test data — names, addresses, documents, online handles —
+for assessments and lab environments, and I wanted it to be *reproducible* so a
+teammate could regenerate the exact same dataset from a seed. Raw Faker calls
+scattered across scripts did not cut it, so I wrapped it in one tool with
+profiles, bulk export, a history log and a replay seed. That is OAlias.
+
+— Khaled.s.Haddad
 
 ---
 
 ## ✨ Features
 
-- Realistic fake identities across 20+ locales
-- Reproducible generation via --seed (same seed, locale and fields → same data)
-- Bulk generation of many identities with a single command
-- Custom profiles and selectable field sets
-- Export to JSON, CSV, XML, YAML, SQL and TXT
-- Field and locale discovery with --list-fields / --list-locales
+- **Interactive TUI** with a generate / export / inspect workflow
+- **20 locales** — generate identities localised per region
+- **72 fields** across names, contact, address, documents, finance, online and crypto
+- **9 preset profiles** (basic, full, online, corporate, financial, document, redteam, physical, social) plus custom field selection
+- **Seeded replay** — the same seed + locale + fields reproduce the same identities
+- **Bulk export** of up to 50,000 identities with a live progress bar
+- **Six export formats** — TXT, JSON, CSV, XML, YAML and SQL (or all at once)
+- **Compare** several identities side by side
+- **Inspector** — completeness and realism scoring for a profile
+- **Mutator** — generate variants of a base identity
+- **Templates** — save and reload generation configurations
+- **History** of past sessions (SQLite)
+- **Statistics** across generated data
+- Hash helpers and non-interactive CLI flags for scripting
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **No Python installation needed** — runs as a standalone executable
+- [Faker](https://github.com/joke2k/faker) — `pip install faker` (required for generation)
+- Optional: [PyYAML](https://pyyaml.org/) — `pip install pyyaml` (YAML export)
+- From source: Python 3.8+
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OAlias` from the
+[v2.1 release](https://github.com/owlsecx/OAlias/releases/tag/v2.1):
+
+```bash
+chmod +x OAlias
+./OAlias --version
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OAlias.git
+cd OAlias
+pip install .          # installs the `OAlias` command (pulls in faker)
+# or run it without installing:
+pip install faker
+python3 -m oalias
+```
 
 ---
 
 ## 🚀 Usage
 
-```bash
-./OAlias --quick
-./OAlias --bulk 100 --locale en_US --fmt csv
-./OAlias --list-locales
-./OAlias --help
+OAlias is menu-driven — launch it and work from the menu:
+
 ```
+[1]  Generate        locale · profile · seed · export
+[2]  Quick Identity  one full identity instantly
+[3]  Bulk Export     up to 50,000 identities to file
+[4]  Field Browser   fields & profiles
+[5]  Compare         side-by-side identity table
+[6]  Inspector       completeness & realism scoring
+[7]  Mutator         base identity + variants
+[8]  Templates       save / load configurations
+[9]  History         session log (SQLite)
+[S]  Statistics      [H]  Help      [X]  Exit
+```
+
+Command-line flags (non-interactive):
+
+```bash
+OAlias --quick --locale en_US --seed 42
+OAlias --bulk 1000 --locale fr_FR --fmt csv
+OAlias --bulk 500  --profile redteam --fmt json --seed 7
+OAlias --fields name,email,dob,age --locale de_DE --fmt txt
+OAlias --list-fields          # all available field keys
+OAlias --list-locales         # all supported locales
+OAlias --version
+OAlias --help
+```
+
+---
+
+## 🗂️ Project layout
+
+```
+oalias/
+  cli.py          entry point & interactive/CLI dispatch
+  parser.py       argument parser
+  clirun.py       non-interactive CLI runner
+  menu.py         main menu
+  actions.py      menu actions (generate, quick, bulk, browse, compare, inspect, mutate)
+  generator.py    identity generator
+  pickers.py      locale/profile pickers & seed control
+  save.py         export formats (txt/json/csv/xml/yaml/sql)
+  templates.py    template system
+  history.py      SQLite history database
+  stats.py        statistics engine
+  fields.py       field definitions
+  profiles.py     preset profiles
+  groups.py       field-group browser
+  locales.py      locale table
+  helpers.py      field value generators
+  banner.py       banner
+  helptext.py     help system
+  display.py      identity display
+  progress.py     progress bar
+  inputs.py       input helpers
+  palette.py      terminal colours
+  datadir.py      data dir & logging
+  constants.py    tool constants & seed state
+  signals.py      signal handling
+  deps_compat.py  optional-dependency shim (faker, pyyaml)
+```
+
+---
+
+## 🔍 Transparency
+
+OAlias is fully open source: the complete code is in this repository, so you
+can read exactly what it does. **No telemetry, no analytics, no licence
+check-in.** All generated data is fabricated locally. Verify it yourself:
+
+```bash
+python3 -m oalias --list-fields
+```
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OAlias/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OAlias is part of the **OwlSec Toolkit**: 275+ original security and privacy
+tools, shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -61,31 +202,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-Proprietary — © 2026 Owlsec LLC. All rights reserved.
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-*Tools are distributed as pre-built executables. Source code is proprietary.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is closed-source. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OAlias --help   # watch every network call
-firejail --net=none ./OAlias --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+Released under the [GNU General Public License v3.0](LICENSE).

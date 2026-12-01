@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oalias"
+version = "2.1"
+description = "Reproducible fake-identity generator for authorised security testing and QA test data: 20+ locales, preset profiles, seeded replay and TXT/JSON/CSV/XML/YAML/SQL export"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "Khaled.s.Haddad" }]
+dependencies = ["faker"]
+
+[project.optional-dependencies]
+yaml = ["pyyaml"]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OAlias = "oalias.cli:main"
+
+[tool.setuptools]
+packages = ["oalias"]
