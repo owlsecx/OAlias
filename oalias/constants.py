@@ -10,7 +10,7 @@ from typing import Optional
 # ═══════════════════════════════════════════════════════════════════════
 
 TOOL    = "OAlias"
-VERSION = "v2.1"
+VERSION = "v2.1.1"
 DEV     = "khaled.s.haddad"
 SITE    = "owlsec.org"
 YEAR    = "2026"

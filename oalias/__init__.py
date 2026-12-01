@@ -9,7 +9,7 @@
 #              and TXT / JSON / CSV / XML / YAML / SQL output formats.
 #  Developer : khaled.s.haddad
 #  Website   : owlsec.org
-#  Version   : v2.1
+#  Version   : v2.1.1
 #  Year      : 2026
 # ╚══════════════════════════════════════════════════════════════════════════╝
 #
