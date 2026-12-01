@@ -186,7 +186,7 @@ def action_bulk() -> None:
     # Log to history
     try:
         conn = _init_db()
-        sid  = _db_log_session(conn, loc_name, "bulk", count, fc)
+        _db_log_session(conn, loc_name, "bulk", count, fc)
         conn.close()
     except Exception as exc:
         _logger().warning("History DB write failed: %s", exc)
