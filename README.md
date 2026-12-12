@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OAlias/releases/tag/v2.1.1"><b>⬇️ Download v2.1.1</b></a> ·
+  <a href="https://github.com/owlsecx/OAlias/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -83,7 +83,7 @@ profiles, bulk export, a history log and a replay seed. That is OAlias.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OAlias` from the
-[v2.1.1 release](https://github.com/owlsecx/OAlias/releases/tag/v2.1.1):
+[v1.0 release](https://github.com/owlsecx/OAlias/releases/tag/v1.0):
 
 ```bash
 chmod +x OAlias
