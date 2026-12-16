@@ -19,9 +19,7 @@
 
 ---
 
-> ⚠️ **AUTHORISED TESTING AND TEST DATA ONLY** — Generate identities only for
-> security testing, awareness training and QA you are authorised to run. Using
-> fabricated identities for fraud or identity theft is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Generate identities only for security testing, awareness training and QA you are authorised to run. Using fabricated identities for fraud or identity theft is illegal.
 
 ---
 
