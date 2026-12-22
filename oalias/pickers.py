@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import secrets
 from typing import Optional
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from . import deps_compat
 from . import constants
@@ -12,6 +13,9 @@ from .locales import LOCALES
 from .fields import ALL_FIELDS, FIELD_MAP
 from .profiles import PROFILES
 from .inputs import _ask
+
+if _TYPE_CHECKING:
+    from faker import Faker
 
 # ═══════════════════════════════════════════════════════════════════════
 #  LOCALE / PROFILE PICKERS  (shared)

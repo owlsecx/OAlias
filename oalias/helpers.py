@@ -3,8 +3,12 @@ from __future__ import annotations
 import hashlib
 import random
 from datetime import datetime
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from .constants import _rng, _seeded_uuid, _token_hex, _token_urlsafe
+
+if _TYPE_CHECKING:
+    from faker import Faker
 
 # ═══════════════════════════════════════════════════════════════════════
 #  HELPER GENERATORS

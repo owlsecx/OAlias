@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from typing import Optional
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from .datadir import _logger
 from .helpers import _age_from_dob, _gender
 from .fields import FIELD_MAP
+
+if _TYPE_CHECKING:
+    from faker import Faker
 
 # ═══════════════════════════════════════════════════════════════════════
 #  IDENTITY GENERATOR
