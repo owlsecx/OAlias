@@ -22,16 +22,23 @@ from .palette import (
 from .constants import MAX_BULK
 from .locales import LOCALES
 from .fields import ALL_FIELDS, FIELD_MAP, _LABEL_COLOUR
-from .profiles import PROFILES
+from .profiles import PROFILES, _profile_name
 from .groups import FIELD_GROUPS
 from .history import _db_log_identities, _db_log_session, _init_db
 from .banner import show_banner
 from .inputs import _ask, _ask_int, _ask_yes_no
-from .generator import _apply_coherence, _gen_one, _person_names
+from .generator import (
+    _CARD_KEYS,
+    _apply_coherence,
+    _gen_batch,
+    _gen_one,
+    _payment_card,
+    _person_names,
+)
 from .display import _print_identity
 from .progress import _progress
-from .save import _export, _fmt_menu, _stamp
-from .templates import _save_template
+from .save import _export, _fmt_menu, _fmt_name, _stamp
+from .templates import _save_template, _template_path
 from .pickers import _announce_seed, _ask_seed, _pick_fake, _pick_locale, _pick_profile
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -59,10 +66,8 @@ def action_generate() -> None:
           f"{color(loc_name, C.CYAN)} identities …")
     print()
 
-    identities: list[dict] = []
-    for i in range(1, count + 1):
-        ident = _gen_one(fake, chosen)
-        identities.append(ident)
+    identities = _gen_batch(fake, chosen, count)
+    for i, ident in enumerate(identities, 1):
         _print_identity(ident, i, count)
 
     print()
@@ -73,24 +78,25 @@ def action_generate() -> None:
     # ── Optional: save as template ──
     if _ask_yes_no("Save this configuration as a template?", "n"):
         tpl_name = _ask("Template name", f"template_{_stamp()}")
-        path = _save_template(
-            tpl_name, chosen, loc_code,
-            PROFILES.get("1", ("Custom", []))[0]
-        )
-        _ok(f"Template saved → {color(path, C.LIME)}")
+        if (not _template_path(tpl_name).exists()
+                or _ask_yes_no("A template with this name exists. Replace it?", "n")):
+            path = _save_template(
+                tpl_name, chosen, loc_code,
+                _profile_name(chosen)
+            )
+            _ok(f"Template saved → {color(path, C.LIME)}")
 
     # ── Export ──
     _fmt_menu()
     print(color("  [Enter]  Skip export", C.DIM))
     fc = _ask("Export format", "").strip()
 
-    if fc:
-        _export(identities, loc_name, ts, fc)
+    if fc and _export(identities, loc_name, ts, fc):
         # Log to history
         try:
             conn = _init_db()
             sid  = _db_log_session(conn, loc_name,
-                                   "custom", count, fc)
+                                   _profile_name(chosen), count, _fmt_name(fc))
             _db_log_identities(conn, sid, identities)
             conn.close()
         except Exception as exc:
@@ -163,14 +169,11 @@ def action_bulk() -> None:
     fake        = _pick_fake(loc_code, _ask_seed())
     _announce_seed()
     ts          = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    identities: list[dict] = []
     t_start     = time.time()
     step        = max(1, count // 200)
-
-    for i in range(1, count + 1):
-        identities.append(_gen_one(fake, chosen))
-        if i % step == 0 or i == count:
-            _progress(i, count, t_start)
+    identities  = _gen_batch(
+        fake, chosen, count,
+        lambda i, n: _progress(i, n, t_start) if i % step == 0 or i == n else None)
 
     elapsed = time.time() - t_start
     rate    = count / elapsed if elapsed > 0 else 0
@@ -181,15 +184,15 @@ def action_bulk() -> None:
         f"{color(f'{elapsed:.2f}s', C.CYAN)}"
         f"  ·  {color(f'{rate:.0f}/s', C.TEAL)}")
 
-    _export(identities, loc_name, ts, fc)
-
-    # Log to history
-    try:
-        conn = _init_db()
-        _db_log_session(conn, loc_name, "bulk", count, fc)
-        conn.close()
-    except Exception as exc:
-        _logger().warning("History DB write failed: %s", exc)
+    if _export(identities, loc_name, ts, fc):
+        # Log to history
+        try:
+            conn = _init_db()
+            _db_log_session(conn, loc_name, _profile_name(chosen),
+                            count, _fmt_name(fc))
+            conn.close()
+        except Exception as exc:
+            _logger().warning("History DB write failed: %s", exc)
 
     print(SEP)
     pause()
@@ -217,20 +220,20 @@ def action_fields() -> None:
             if entry:
                 _, label, _, col = entry
                 c_col = col or C.WHITE
-                print(f"  {color(key, C.MAGENTA):<26}"
+                print(f"  {color(f'{key:<18}', C.MAGENTA)}"
                       f"{color(label, c_col)}")
 
     _section("PRESET PROFILES")
     for k, (name, fields) in PROFILES.items():
         if k == "10":
             print(f"  {color('[10]', C.MAGENTA)}"
-                  f"  {color('Custom', C.WHITE):<20}"
+                  f"  {color(f'{name:<11}', C.WHITE)}"
                   f"  {color('interactive field picker', C.DIM)}")
             continue
         preview = ", ".join(fields[:7]) + \
                   (f"  +{len(fields)-7}" if len(fields) > 7 else "")
-        print(f"  {color(f'[{k}]', C.MAGENTA)}"
-              f"  {color(name, C.WHITE):<20}"
+        print(f"  {color(f'[{k}] ', C.MAGENTA)}"
+              f"  {color(f'{name:<11}', C.WHITE)}"
               f"  {color(preview, C.DIM)}")
 
     pause()
@@ -296,11 +299,11 @@ def action_compare() -> None:
 # ═══════════════════════════════════════════════════════════════════════
 
 def action_inspector() -> None:
-    """Generate one identity and provide a completeness/realism score."""
+    """Generate one identity and provide a completeness score."""
     show_banner()
     print(color("  ┌─ IDENTITY INSPECTOR", C.YELLOW + C.BOLD))
     print()
-    _info("Generate an identity and score its completeness and realism.")
+    _info("Generate an identity and score its completeness.")
     print()
 
     if not deps_compat.HAVE_FAKER:
@@ -396,14 +399,18 @@ def action_mutate() -> None:
                     variant[label] = str(gen(fake))
                 except Exception:
                     pass
-        if "gender" in keys_to_change and any(
-            key in chosen for key in ("name", "first_name", "last_name")
-        ):
-            names = _person_names(fake, variant.get("Gender"))
-            for key, value in names.items():
-                if key in chosen:
-                    variant[FIELD_MAP[key][1]] = value
-        _apply_coherence(variant, chosen)
+        linked: dict[str, str] = {}
+        name_keys = ("name", "first_name", "last_name")
+        if any(key in keys_to_change for key in ("gender",) + name_keys):
+            linked.update(_person_names(fake, variant.get("Gender")))
+            if not {"gender", "name", "first_name"} & set(keys_to_change):
+                del linked["first_name"]    # only the family name changes
+        if any(key in keys_to_change for key in _CARD_KEYS):
+            linked.update(_payment_card(fake))
+        for key, value in linked.items():
+            if key in chosen:
+                variant[FIELD_MAP[key][1]] = value
+        _apply_coherence(fake, variant, chosen)
         mutations.append(variant)
         _print_identity(variant, m, n)
 

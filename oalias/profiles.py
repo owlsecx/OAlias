@@ -29,3 +29,11 @@ PROFILES: dict[str, tuple[str, list[str]]] = {
 }
 
 
+def _profile_name(fields: list[str]) -> str:
+    """Name of the preset with exactly these fields, else Custom."""
+    for name, preset in PROFILES.values():
+        if preset and preset == list(fields):
+            return name
+    return "Custom"
+
+

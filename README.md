@@ -1,27 +1,32 @@
 <h1 align="center">🦉 OAlias</h1>
 
 <p align="center"><b>Reproducible Fake-Identity Generator</b><br/>
-20+ locales · Preset profiles · Seeded replay · TXT/JSON/CSV/XML/YAML/SQL export</p>
+20 locales · Preset profiles · Seeded replay · TXT/JSON/CSV/XML/YAML/SQL export</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-ORecon-0a0a0a?style=flat-square&labelColor=b30000" alt="Category ORecon"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ORecon-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.9%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OAlias/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OAlias/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Generate identities only for security testing, awareness training and QA you are authorised to run. Using fabricated identities for fraud or identity theft is illegal.
+> ⚠️ **AUTHORISED TESTING AND TEST DATA ONLY** — Generate identities only for
+> security testing, awareness training and QA you are authorised to run. Using
+> fabricated identities for fraud or identity theft is illegal.
 
 ---
+
+> ⚠️ **AUTHORISED USE ONLY** — Use only on systems and data you own or have
+> explicit written permission to assess. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -56,13 +61,16 @@ profiles, bulk export, a history log and a replay seed. That is OAlias.
 - **20 locales** — generate identities localised per region
 - **72 fields** across names, contact, address, documents, finance, online and crypto
 - **9 preset profiles** (basic, full, online, corporate, financial, document, redteam, physical, social) plus custom field selection
-- **Seeded replay** — the same seed + locale + fields reproduce the same identities
+- **Seeded replay** — the same seed + locale + fields reproduce the same identities (only the age follows today's date)
 - **Bulk export** of up to 50,000 identities with a live progress bar
-- **Six export formats** — TXT, JSON, CSV, XML, YAML and SQL (or all at once)
+- **Export** as TXT, JSON, CSV, XML, YAML, SQL or a self-contained HTML page — to any
+  file or folder, or straight to a pipe with `--output -`
+- **No repeats** — user names, emails, phone numbers, card and document numbers are unique
+  inside one data set
 - **Compare** several identities side by side
-- **Inspector** — completeness and realism scoring for a profile
+- **Inspector** — completeness scoring for a profile
 - **Mutator** — generate variants of a base identity
-- **Templates** — save and reload generation configurations
+- **Templates** — save and reload generation configurations, in the menu and on the command line
 - **History** of past sessions (SQLite)
 - **Statistics** across generated data
 - Hash helpers and non-interactive CLI flags for scripting
@@ -74,14 +82,14 @@ profiles, bulk export, a history log and a replay seed. That is OAlias.
 - **Linux**
 - [Faker](https://github.com/joke2k/faker) — `pip install faker` (required for generation)
 - Optional: [PyYAML](https://pyyaml.org/) — `pip install pyyaml` (YAML export)
-- From source: Python 3.8+
+- From source: Python 3.9+
 
 ---
 
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OAlias` from the
-[v1.0 release](https://github.com/owlsecx/OAlias/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OAlias/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OAlias
@@ -111,10 +119,11 @@ OAlias is menu-driven — launch it and work from the menu:
 [3]  Bulk Export     up to 50,000 identities to file
 [4]  Field Browser   fields & profiles
 [5]  Compare         side-by-side identity table
-[6]  Inspector       completeness & realism scoring
+[6]  Inspector       completeness scoring
 [7]  Mutator         base identity + variants
 [8]  Templates       save / load configurations
 [9]  History         session log (SQLite)
+[O]  Output Folder   where exports are saved
 [S]  Statistics      [H]  Help      [X]  Exit
 ```
 
@@ -125,6 +134,10 @@ OAlias --quick --locale en_US --seed 42
 OAlias --bulk 1000 --locale fr_FR --fmt csv
 OAlias --bulk 500  --profile redteam --fmt json --seed 7
 OAlias --fields name,email,dob,age --locale de_DE --fmt txt
+OAlias --bulk 500 --output ./data/users.csv          # format from the file name
+OAlias --bulk 20 --profile online --save-template web-users
+OAlias --bulk 100 --template web-users --output - | jq .identities
+OAlias --list-templates
 OAlias --list-fields          # all available field keys
 OAlias --list-locales         # all supported locales
 OAlias --version
@@ -144,7 +157,8 @@ oalias/
   actions.py      menu actions (generate, quick, bulk, browse, compare, inspect, mutate)
   generator.py    identity generator
   pickers.py      locale/profile pickers & seed control
-  save.py         export formats (txt/json/csv/xml/yaml/sql)
+  save.py         export formats (txt/json/csv/xml/yaml/sql/html)
+  htmlkit.py      HTML page parts
   templates.py    template system
   history.py      SQLite history database
   stats.py        statistics engine

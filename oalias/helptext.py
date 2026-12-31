@@ -6,10 +6,21 @@ from .locales import LOCALES
 from .fields import ALL_FIELDS
 from .profiles import PROFILES
 from .banner import show_banner
+from .save import MAX_HTML
 
 # ═══════════════════════════════════════════════════════════════════════
 #  HELP
 # ═══════════════════════════════════════════════════════════════════════
+
+def _fit_box(text: str) -> str:
+    """Pad every box row to the same width, whatever numbers it contains."""
+    rows = []
+    for row in text.split("\n"):
+        if row.startswith("  ║"):
+            row = f"  ║{row[3:].rstrip()[:-1].rstrip():<{WIDTH}}║"
+        rows.append(row)
+    return "\n".join(rows)
+
 
 def show_help() -> None:
     show_banner()
@@ -17,7 +28,7 @@ def show_help() -> None:
     nloc = len(LOCALES)
     npro = len(PROFILES) - 1
 
-    print(color(f"""
+    print(color(_fit_box(f"""
   ╔{'═'*WIDTH}╗
   ║{f' {TOOL} {VERSION}  —  HELP & REFERENCE':^{WIDTH}}║
   ╠{'═'*WIDTH}╣
@@ -32,10 +43,11 @@ def show_help() -> None:
   ║  │  3  Bulk Export     up to {MAX_BULK:,} identities silently             ║
   ║  │  4  Field Browser   list all {nf} fields in groups                    ║
   ║  │  5  Compare         side-by-side identity table (up to 6)           ║
-  ║  │  6  Inspector       completeness + realism score                    ║
+  ║  │  6  Inspector       completeness score                    ║
   ║  │  7  Mutator         base identity + N variants                      ║
   ║  │  8  Templates       save / load custom field configurations         ║
   ║  │  9  History         last 20 sessions from SQLite log                ║
+  ║  │  O  Output Folder   where exports are saved                         ║
   ║  │  S  Statistics      aggregate stats from history DB                 ║
   ║                                                                        ║
   ║  ┌─ PROFILES  ({npro} presets + Custom)                                   ║
@@ -52,14 +64,16 @@ def show_help() -> None:
   ║  │  CSV   spreadsheet-compatible (UTF-8 BOM)                           ║
   ║  │  XML   machine-readable tree                                        ║
   ║  │  YAML  human/machine-friendly (requires pyyaml)                    ║
-  ║  │  SQL   INSERT statements for SQLite / PostgreSQL / MySQL            ║
+  ║  │  SQL   INSERT statements for SQLite            ║
+  ║  │  HTML  one page, a card per identity (up to {MAX_HTML:,}) ║
   ║                                                                        ║
   ║  ┌─ CLI USAGE                                                          ║
-  ║  │  python OAlias.py --quick --locale en_US --seed 42                  ║
-  ║  │  python OAlias.py --bulk 500 --locale fr_FR --fmt csv               ║
-  ║  │  python OAlias.py --bulk 1000 --profile redteam --fmt json          ║
-  ║  │  python OAlias.py --fields name,email,dob,age --seed 7              ║
-  ║  │  python OAlias.py --no-color --bulk 200 --fmt sql                   ║
+  ║  │  OAlias --quick --locale en_US --seed 42                  ║
+  ║  │  OAlias --bulk 500 --locale fr_FR --fmt csv               ║
+  ║  │  OAlias --bulk 1000 --profile redteam --fmt json          ║
+  ║  │  OAlias --fields name,email,dob,age --seed 7              ║
+  ║  │  OAlias --no-color --bulk 200 --fmt sql                   ║
+  ║  │  OAlias --bulk 100 --template web-users -o users.csv      ║
   ║                                                                        ║
   ║  ┌─ SEED LOCK                                                          ║
   ║  │  The same seed, locale, and fields rebuild the same identities.    ║
@@ -69,11 +83,11 @@ def show_help() -> None:
   ║  │  pip install faker                                                  ║
   ║  │  pip install pyyaml   (optional, YAML export)                       ║
   ║                                                                        ║
-  ║  ┌─ OUTPUT  →  ~/.local/share/oalias/reports/                          ║
+  ║  ┌─ OUTPUT  →  ~/.local/share/oalias/reports/  ([O] or --output)       ║
   ║  ┌─ HISTORY →  ~/.local/share/oalias/history.db                        ║
   ║  ┌─ LOGS    →  ~/.local/share/oalias/logs/oalias.log                   ║
   ╚{'═'*WIDTH}╝
-""", C.CYAN))
+"""), C.CYAN))
     pause()
 
 

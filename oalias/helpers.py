@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import random
-from datetime import datetime
 from typing import TYPE_CHECKING as _TYPE_CHECKING
+from datetime import datetime
 
 from .constants import _rng, _seeded_uuid, _token_hex, _token_urlsafe
 
@@ -35,11 +35,26 @@ def _age_from_dob(dob: str) -> str:
     return str(max(years, 0))
 
 
+def _pick(alphabet: str, length: int) -> str:
+    return "".join(_rng.choice(alphabet) for _ in range(length))
+
+
+def _luhn_digit(digits: str) -> str:
+    """Check digit used by IMEI, ICCID and Swedish identity numbers."""
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch) * (2 if i % 2 == 0 else 1)
+        total += d - 9 if d > 9 else d
+    return str((10 - total % 10) % 10)
+
+
 def _crypto_wallet(f: "Faker") -> str:
-    """BTC-style P2PKH address (fake, non-spendable)."""
-    raw = _token_hex(20)
+    """BTC-style address with the real alphabet (fake, invalid checksum)."""
     prefix = f.random_element(["1", "3", "bc1"])
-    return prefix + f.bothify(text="?" * 2) + raw[:28]
+    if prefix == "bc1":
+        return prefix + "q" + _pick("023456789acdefghjklmnpqrstuvwxyz", 38)
+    return prefix + _pick(
+        "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", 33)
 
 
 def _eth_wallet(_f: "Faker") -> str:
@@ -97,7 +112,8 @@ def _pgp_fingerprint(_f: "Faker") -> str:
 
 
 def _sim_iccid(_f: "Faker") -> str:
-    return "89" + "".join([str(random.randint(0, 9)) for _ in range(17)])
+    base = "89" + "".join([str(random.randint(0, 9)) for _ in range(16)])
+    return base + _luhn_digit(base)
 
 
 def _imei(_f: "Faker") -> str:
@@ -201,10 +217,11 @@ def _docker_image(f: "Faker") -> str:
 
 
 def _aws_key(_f: "Faker") -> str:
-    return "AKIA" + _token_hex(8).upper()
+    return "AKIA" + _pick("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 16)
 
 
 def _onion_address(_f: "Faker") -> str:
-    return _token_hex(16) + ".onion"
+    """Version 3 style: 56 base32 characters ending in 'd'."""
+    return _pick("abcdefghijklmnopqrstuvwxyz234567", 55) + "d.onion"
 
 

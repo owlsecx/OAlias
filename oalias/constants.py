@@ -10,15 +10,20 @@ from typing import Optional
 # ═══════════════════════════════════════════════════════════════════════
 
 TOOL    = "OAlias"
-VERSION = "v1.0"
+VERSION = "2.0.0"
 DEV     = "khaled.s.haddad"
 SITE    = "owlsec.org"
 YEAR    = "2026"
 MAX_BULK = 50_000
+REPLAY_YEAR = 2026      # fixed base for generated dates, see _replay_provider
 
 # Active replay lock. None until a Faker instance is prepared.
 ACTIVE_SEED: Optional[int] = None
 _rng = random.Random()
+
+# Where reports go: None = the reports folder, else a file or folder chosen
+# with --output or in the menu.
+OUTPUT: dict = {"path": None}
 
 
 def _token_hex(nbytes: int) -> str:

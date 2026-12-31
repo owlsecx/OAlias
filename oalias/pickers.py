@@ -2,13 +2,15 @@ from __future__ import annotations
 
 import random
 import secrets
+from datetime import date, datetime, timedelta
 from typing import Optional
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from . import deps_compat
 from . import constants
 from .palette import C, _info, _section, _warn, color
-from .constants import _rng
+from .constants import REPLAY_YEAR, _rng
+from .helpers import _luhn_digit
 from .locales import LOCALES
 from .fields import ALL_FIELDS, FIELD_MAP
 from .profiles import PROFILES
@@ -53,7 +55,7 @@ def _pick_profile() -> list[str]:
     for k, (name, fields) in PROFILES.items():
         n = str(len(fields)) if fields else "interactive"
         print(f"  {color(f'[{k:>2}]', C.MAGENTA)}"
-              f"  {color(name, C.WHITE):<20}"
+              f"  {color(f'{name:<11}', C.WHITE)}"
               f"  {color(n + ' fields', C.DIM)}")
     print()
     pc = _ask("Profile", "1")
@@ -63,8 +65,8 @@ def _pick_profile() -> list[str]:
         _section("AVAILABLE FIELDS")
         for i, (key, label, _, col) in enumerate(ALL_FIELDS, 1):
             c = col or C.WHITE
-            print(f"  {color(str(i), C.DIM):<5}"
-                  f"{color(key, C.MAGENTA):<20}"
+            print(f"  {color(f'{i:<4}', C.DIM)}"
+                  f"{color(f'{key:<16}', C.MAGENTA)}"
                   f"{color(label, c)}")
         print()
         raw = _ask(
@@ -98,6 +100,55 @@ def _announce_seed() -> None:
     )
 
 
+def _replay_provider(loc_code: str) -> type:
+    """Faker provider that makes a seed give the same result on any day.
+
+    Faker counts its dates back from today, so the same seed would give another
+    birth date tomorrow. These ranges are counted from REPLAY_YEAR instead."""
+    from faker.providers import BaseProvider
+
+    class ReplayProvider(BaseProvider):
+        def date_of_birth(self, tzinfo=None, minimum_age=0, maximum_age=115):
+            start = date(REPLAY_YEAR - maximum_age, 1, 1)
+            end   = date(REPLAY_YEAR - minimum_age, 1, 1)
+            return start + timedelta(
+                days=self.generator.random.randint(0, (end - start).days))
+
+        def date_time(self, tzinfo=None, end_datetime=None):
+            start = datetime(1970, 1, 1, tzinfo=tzinfo)
+            span  = datetime(REPLAY_YEAR, 1, 1, tzinfo=tzinfo) - start
+            return start + timedelta(
+                seconds=self.generator.random.randint(0, int(span.total_seconds()) - 1))
+
+        def year(self):
+            return str(self.date_time().year)
+
+        def credit_card_expire(self, start="now", end="+10y", date_format="%m/%y"):
+            rnd = self.generator.random
+            return date(REPLAY_YEAR + rnd.randint(2, 9),
+                        rnd.randint(1, 12), 1).strftime(date_format)
+
+    if loc_code == "sv_SE":
+        def ssn(self, *_args, **_kwargs):
+            born   = self.date_of_birth(minimum_age=18, maximum_age=90)
+            digits = f"{born:%y%m%d}{self.generator.random.randint(1, 999):03d}"
+            return f"{digits[:6]}-{digits[6:]}{_luhn_digit(digits)}"
+        ReplayProvider.ssn = ssn
+    elif loc_code == "no_NO":
+        from faker.providers.ssn.no_NO import Provider as Norwegian
+
+        def ssn(self, *_args, **_kwargs):
+            born = self.date_of_birth(minimum_age=18, maximum_age=90)
+            return Norwegian(self.generator).ssn(dob=f"{born:%Y%m%d}")
+        ReplayProvider.ssn = ssn
+    elif loc_code == "it_IT":
+        # Faker keeps these cities in an order that changes on every start
+        from faker.providers.address.it_IT import Provider as Italian
+        cities = sorted(Italian.cities)
+        ReplayProvider.city = lambda self: self.random_element(cities)
+    return ReplayProvider
+
+
 def _pick_fake(loc_code: str, seed: Optional[int] = None) -> "Faker":
     """Build one Faker and lock every RNG this tool draws from."""
     if seed is None:
@@ -109,6 +160,7 @@ def _pick_fake(loc_code: str, seed: Optional[int] = None) -> "Faker":
     else:
         deps_compat.Faker.seed(constants.ACTIVE_SEED)
         fake = deps_compat.Faker(loc_code)
+    fake.add_provider(_replay_provider(loc_code))
     _rng.seed(constants.ACTIVE_SEED)
     random.seed(constants.ACTIVE_SEED)
     return fake

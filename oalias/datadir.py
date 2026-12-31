@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import logging
 import os
 from pathlib import Path
+from typing import Optional
 
 # ═══════════════════════════════════════════════════════════════════════
 #  DATA DIR + LOGGING
@@ -21,6 +23,25 @@ def _ensure_dir() -> Path:
     path = _data_dir() / "reports"
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def _settings_path() -> Path:
+    return _data_dir() / "settings.json"
+
+
+def _saved_output() -> Optional[Path]:
+    """Folder chosen in the menu for exports, or None for the default."""
+    try:
+        folder = json.loads(_settings_path().read_text(encoding="utf-8")).get("output")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return Path(folder) if isinstance(folder, str) and folder else None
+
+
+def _remember_output(folder: Optional[Path]) -> None:
+    _data_dir().mkdir(parents=True, exist_ok=True)
+    _settings_path().write_text(
+        json.dumps({"output": str(folder) if folder else ""}, indent=2) + "\n", encoding="utf-8")
 
 
 def _template_dir() -> Path:

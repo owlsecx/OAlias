@@ -9,7 +9,7 @@ from .constants import MAX_BULK
 from .locales import LOCALES
 from .fields import ALL_FIELDS
 from .menu import main_menu
-from .clirun import cli_main
+from .clirun import cli_main, cli_templates
 from .signals import _sigint_handler
 from .parser import build_parser
 
@@ -42,6 +42,9 @@ def main() -> None:
         if args.list_locales:
             for num, (name, code) in LOCALES.items():
                 print(f"  {num:>3}  {code:<18} {name}")
+            sys.exit(0)
+
+        if cli_templates(args):
             sys.exit(0)
 
         if args.bulk is not None and args.bulk < 1:

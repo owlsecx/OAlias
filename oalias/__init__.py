@@ -4,12 +4,12 @@
 #  Purpose   : Generate highly realistic fake identities for authorised
 #              penetration testing, security awareness training, red team
 #              operations, QA test data seeding, and OSINT simulation.
-#              Supports 20+ locales, bulk export, custom profiles, templates,
+#              Supports 20 locales, bulk export, custom profiles, templates,
 #              CLI args, history log, statistics, hash generation,
 #              and TXT / JSON / CSV / XML / YAML / SQL output formats.
 #  Developer : khaled.s.haddad
 #  Website   : owlsec.org
-#  Version   : v1.0
+#  Version   : v2.0.0
 #  Year      : 2026
 # ╚══════════════════════════════════════════════════════════════════════════╝
 #

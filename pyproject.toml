@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oalias"
-version = "1.0"
-description = "Reproducible fake-identity generator for authorised security testing and QA test data: 20+ locales, preset profiles, seeded replay and TXT/JSON/CSV/XML/YAML/SQL export"
+version = "2.0.0"
+description = "Reproducible fake-identity generator for authorised security testing and QA test data: 20 locales, preset profiles, seeded replay and TXT/JSON/CSV/XML/YAML/SQL/HTML export"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = { text = "GPL-3.0-only" }
 authors = [{ name = "Khaled.s.Haddad" }]
 dependencies = ["faker"]

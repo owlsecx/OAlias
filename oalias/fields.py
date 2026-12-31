@@ -39,7 +39,7 @@ from .helpers import (
 )
 
 # ═══════════════════════════════════════════════════════════════════════
-#  FIELD DEFINITIONS  (60 fields)
+#  FIELD DEFINITIONS
 # ═══════════════════════════════════════════════════════════════════════
 
 ALL_FIELDS: list[tuple[str, str, Any, Optional[str]]] = [
